@@ -17,4 +17,6 @@ public interface Redicer {
 	Roll roll(String rollDescription);
 
 	Bucket bucket();
+
+	int parse(String dice);
 }
