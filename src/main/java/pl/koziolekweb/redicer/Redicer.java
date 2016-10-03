@@ -9,7 +9,7 @@ public interface Redicer {
 	 * Build Redicer with default configuration.
 	 * @return
 	 */
-	default Redicer build(){
+	static Redicer build(){
 
 		return null;
 	}
