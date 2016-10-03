@@ -5,7 +5,7 @@ package pl.koziolekweb.redicer;
  */
 public class RedicerBuilder {
 
-	class RedicerImpl implements Redicer{
+	private class RedicerImpl implements Redicer{
 
 		private final RandomGenerator generator;
 
