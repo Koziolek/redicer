@@ -24,7 +24,6 @@ public class RedicerBuilder {
 		}
 	}
 
-
 	private RandomGenerator generator;
 
 	private RedicerBuilder(){}
