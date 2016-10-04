@@ -41,6 +41,11 @@ public class RedicerBuilder {
 		}
 
 		@Override
+		public Roll roll(Dice dice) {
+			return null;
+		}
+
+		@Override
 		public Bucket bucket() {
 			return null;
 		}

@@ -14,20 +14,20 @@ class DiceImpl implements Dice {
 	private final Redicer redicer;
 	private final int size;
 
-	DiceImpl(String dice, Redicer redicer) {
-		this.size = redicer.parse(dice);
+	DiceImpl(int size, Redicer redicer) {
+		this.size = size;
 		this.redicer = redicer;
 	}
 
 	@Override
 	public Roll roll() {
-		return redicer.roll("d" + size);
+		return redicer.roll(this);
 	}
 }
 
-class ConstDice implements Dice{
+class ConstDice implements Dice {
 
-	private final int mod  ;
+	private final int mod;
 
 	ConstDice(int mod) {
 		this.mod = mod;

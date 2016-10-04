@@ -20,6 +20,8 @@ public interface Redicer {
 
 	Roll roll(String rollDescription);
 
+	Roll roll(Dice dice);
+
 	Bucket bucket();
 
 	Either<ParseException, Dice> parse(String dice);
