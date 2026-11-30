@@ -1,40 +1,52 @@
 package pl.koziolekweb.redicer;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 /**
  * Created by BKuczynski on 2016-10-03.
  */
-public interface Dice {
+public sealed interface Dice {
 
 	Roll roll();
 
 }
 
-class DiceImpl implements Dice {
+sealed abstract class AbstractDice implements Dice {
 
-	private final Redicer redicer;
-	private final int size;
+	private final int pips;
 
-	DiceImpl(int size, Redicer redicer) {
-		this.size = size;
-		this.redicer = redicer;
+	protected AbstractDice(int maxPips) {
+		this.pips = maxPips;
+	}
+
+}
+
+/**
+ * This is common dice representation. It has from 1 to #maxPips pips and this is closed range of random values.
+ */
+final class CommonDice extends AbstractDice {
+
+	protected CommonDice(int maxPips) {
+		super(maxPips);
 	}
 
 	@Override
 	public Roll roll() {
-		return redicer.roll(this);
+		return null;
 	}
 }
 
-class ConstDice implements Dice {
+/**
+ * This is constant modifier of dice. #maxPips is add OR subtract from roll.
+ */
+final class ConstDice extends AbstractDice {
 
-	private final int mod;
-
-	ConstDice(int mod) {
-		this.mod = mod;
+	protected ConstDice(int maxPips) {
+		super(maxPips);
 	}
 
 	@Override
 	public Roll roll() {
-		return new Roll();
+		return null;
 	}
 }
