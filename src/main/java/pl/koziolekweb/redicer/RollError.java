@@ -18,6 +18,26 @@ public sealed interface RollError {
         }
     }
 
+    /**
+     * A dice description could not be parsed.
+     *
+     * @param description the parsed text
+     * @param position the index in the text at which the error was found
+     * @param reason what is wrong
+     */
+    record InvalidDescription(String description, int position, String reason)
+            implements RollError {
+        @Override
+        public String message() {
+            return "invalid dice description \""
+                    + description
+                    + "\" at position "
+                    + position
+                    + ": "
+                    + reason;
+        }
+    }
+
     /** The result of the roll does not fit in an {@code int}. */
     record Overflow() implements RollError {
         @Override

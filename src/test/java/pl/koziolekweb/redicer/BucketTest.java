@@ -98,4 +98,44 @@ class BucketTest {
 
         assertThat(bucket.roll().getLeft()).isEqualTo(new RollError.Overflow());
     }
+
+    @Test
+    void combinesDescriptionWithDiceAndModifiers() {
+        var result = empty.dice("2d6").cons(2).dice(1, Dices.D8).dice("k4 - 1").roll().get();
+
+        assertThat(result.dices())
+                .extracting(DieResult::die)
+                .containsExactly(Dices.D6, Dices.D6, Dices.D8, Dices.D4);
+        assertThat(result.constantPart()).isEqualTo(1);
+    }
+
+    @Test
+    void keepsContentWhenDescriptionIsAdded() {
+        var attack = empty.dice(1, Dices.D6);
+
+        attack.dice("d8");
+        attack.dice("wrong");
+
+        assertThat(attack.roll().get().dices())
+                .extracting(DieResult::die)
+                .containsExactly(Dices.D6);
+    }
+
+    @Test
+    void returnsFirstErrorOfDescriptionOnEveryRoll() {
+        var broken = empty.dice("d6 - d4").cons(2).dice("wrong").dice(1, Dices.D6).dice("d8");
+
+        var error = broken.roll().getLeft();
+
+        assertThat(error)
+                .isEqualTo(
+                        new RollError.InvalidDescription(
+                                "d6 - d4", 5, "dice cannot be subtracted"));
+        assertThat(error.message())
+                .isEqualTo(
+                        "invalid dice description \"d6 - d4\" at position 5: "
+                                + "dice cannot be subtracted");
+        assertThat(broken.roll().getLeft()).isEqualTo(error);
+        assertThat(draws).hasValue(0);
+    }
 }
