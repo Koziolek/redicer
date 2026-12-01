@@ -94,8 +94,8 @@ class RollTest {
         source.clear();
 
         assertThat(result.get()).isEqualTo(4);
-        assertThatThrownBy(() -> result.dices().clear())
-                .isInstanceOf(UnsupportedOperationException.class);
+        final List<DieResult> dices = result.dices();
+        assertThatThrownBy(dices::clear).isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test

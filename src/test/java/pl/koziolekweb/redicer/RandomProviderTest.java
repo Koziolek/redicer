@@ -26,7 +26,7 @@ class RandomProviderTest {
         var values = IntStream.range(0, DRAWS).map(i -> random.nextInt(min, max)).boxed().toList();
 
         var expected = IntStream.rangeClosed(min, max).boxed().toList();
-        assertThat(values).containsOnlyElementsOf(expected).containsAll(expected);
+        assertThat(values).containsOnly(expected.toArray(Integer[]::new)).containsAll(expected);
     }
 
     @ParameterizedTest
@@ -43,7 +43,7 @@ class RandomProviderTest {
                         .boxed()
                         .toList();
 
-        assertThat(values).allMatch(value -> value >= 1);
+        assertThat(values).isNotEmpty().allMatch(value -> value >= 1);
     }
 
     @ParameterizedTest
@@ -82,7 +82,7 @@ class RandomProviderTest {
                                                     this::allDrawsInRange, executor))
                             .toList();
 
-            assertThat(tasks).allSatisfy(task -> assertThat(task.join()).isTrue());
+            assertThat(tasks).isNotEmpty().allSatisfy(task -> assertThat(task.join()).isTrue());
         }
     }
 

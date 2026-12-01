@@ -64,7 +64,7 @@ public final class Roll {
                     results.add(new DieResult(die, value));
                     diceSum += value;
                 }
-                case ConstDice modifier -> constantPart += modifier.value();
+                case ConstDice(int value) -> constantPart += value;
             }
         }
         if (!fitsInInt(constantPart) || !fitsInInt(diceSum + constantPart)) {
