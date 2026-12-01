@@ -1,5 +1,7 @@
 package pl.koziolekweb.redicer;
 
+import java.text.ParseException;
+
 /** Reason why a roll gave no result. */
 public sealed interface RollError {
 
@@ -27,6 +29,11 @@ public sealed interface RollError {
      */
     record InvalidDescription(String description, int position, String reason)
             implements RollError {
+
+        static InvalidDescription of(String description, ParseException error) {
+            return new InvalidDescription(description, error.getErrorOffset(), error.getMessage());
+        }
+
         @Override
         public String message() {
             return "invalid dice description \""

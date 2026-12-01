@@ -54,10 +54,7 @@ public final class Bucket {
                                 new Bucket(
                                         dices,
                                         randomProvider,
-                                        new RollError.InvalidDescription(
-                                                description,
-                                                error.getErrorOffset(),
-                                                error.getMessage())),
+                                        RollError.InvalidDescription.of(description, error)),
                         this::add);
     }
 

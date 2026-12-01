@@ -48,7 +48,7 @@ final class DiceStringParser {
     }
 
     /** Parses a description of a single die: {@code "d6"} or {@code "1d6"}. */
-    static Either<ParseException, Dice> parseDice(String description) {
+    static Either<ParseException, CommonDice> parseDice(String description) {
         var parser = new DiceStringParser(description);
         try {
             return Either.right(parser.singleDie());
@@ -77,7 +77,7 @@ final class DiceStringParser {
         return List.copyOf(dices);
     }
 
-    private Dice singleDie() throws ParseException {
+    private CommonDice singleDie() throws ParseException {
         skipWhitespace();
         var start = position;
         var count = atDigit() ? number() : 1;
