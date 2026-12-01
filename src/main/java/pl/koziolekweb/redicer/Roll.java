@@ -1,38 +1,59 @@
 package pl.koziolekweb.redicer;
 
+import io.vavr.control.Either;
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.function.BinaryOperator;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Created by BKuczynski on 2016-10-03. */
-public class Roll {
+/**
+ * A one-off "cup" of dice. Its content cannot be changed and it can be rolled only once; afterwards
+ * it should be discarded.
+ *
+ * <p>Created by BKuczynski on 2016-10-03.
+ */
+public final class Roll {
 
-    private final List<Dice> dices = new LinkedList<>();
+    private final List<Dice> dices;
+    private final RandomProvider randomProvider;
+    private final AtomicBoolean rolled = new AtomicBoolean();
 
-    Roll(Collection<Dice> dices) {
-        dices.addAll(dices);
+    Roll(Collection<? extends Dice> dices, RandomProvider randomProvider) {
+        this.dices = List.copyOf(dices);
+        this.randomProvider = Objects.requireNonNull(randomProvider, "randomProvider");
     }
 
-    Roll(Dice dice) {
-        dices.add(dice);
+    /**
+     * Rolls the dice. Only the first call rolls, also when many threads call this method.
+     *
+     * @return the result of the roll; {@link RollError.AlreadyRolled} for every call but the first
+     *     one, {@link RollError.Overflow} if the result does not fit in an {@code int}
+     */
+    public Either<RollError, RollResult> roll() {
+        if (!rolled.compareAndSet(false, true)) {
+            return Either.left(new RollError.AlreadyRolled());
+        }
+        var results = new ArrayList<DieResult>();
+        long constantPart = 0;
+        long diceSum = 0;
+        for (Dice dice : dices) {
+            switch (dice) {
+                case CommonDice die -> {
+                    var value = randomProvider.get().nextInt(1, die.pips());
+                    results.add(new DieResult(die, value));
+                    diceSum += value;
+                }
+                case ConstDice modifier -> constantPart += modifier.value();
+            }
+        }
+        if (!fitsInInt(constantPart) || !fitsInInt(diceSum + constantPart)) {
+            return Either.left(new RollError.Overflow());
+        }
+        return Either.right(new RollResult(results, (int) constantPart));
     }
 
-    Roll(Roll other) {
-        dices.addAll(other.dices);
-    }
-
-    public List<Dice> results() {
-        return List.of((Dice[]) dices.toArray());
-    }
-}
-
-class RollReducer implements BinaryOperator<Roll> {
-
-    @Override
-    public Roll apply(Roll roll, Roll roll2) {
-        final List<Dice> results = roll.results();
-        results.addAll(roll2.results());
-        return new Roll(results);
+    private static boolean fitsInInt(long value) {
+        return value == (int) value;
     }
 }
