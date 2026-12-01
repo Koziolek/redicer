@@ -1,45 +1,31 @@
 package pl.koziolekweb.redicer;
 
-/** Created by BKuczynski on 2016-10-03. */
-public sealed interface Dice {
-
-    Roll roll();
-}
-
-abstract sealed class AbstractDice implements Dice {
-
-    private final int pips;
-
-    protected AbstractDice(int maxPips) {
-        this.pips = maxPips;
-    }
-}
-
 /**
- * This is common dice representation. It has from 1 to #maxPips pips and this is closed range of
- * random values.
+ * Description of a die or of a constant modifier of a roll. It holds no random generator and does
+ * not roll by itself.
+ *
+ * <p>Created by BKuczynski on 2016-10-03.
  */
-final class CommonDice extends AbstractDice {
+public sealed interface Dice permits CommonDice, ConstDice {
 
-    protected CommonDice(int maxPips) {
-        super(maxPips);
+    /**
+     * Returns a die with values from the closed range {@code 1..pips}.
+     *
+     * @param pips the number of pips, at least 1
+     * @return the die
+     * @throws IllegalArgumentException if {@code pips} is lower than 1
+     */
+    static Dice of(int pips) {
+        return new CommonDice(pips);
     }
 
-    @Override
-    public Roll roll() {
-        return null;
-    }
-}
-
-/** This is constant modifier of dice. #maxPips is add OR subtract from roll. */
-final class ConstDice extends AbstractDice {
-
-    protected ConstDice(int maxPips) {
-        super(maxPips);
-    }
-
-    @Override
-    public Roll roll() {
-        return null;
+    /**
+     * Returns a constant modifier of a roll.
+     *
+     * @param value the value to add; a negative one is subtracted
+     * @return the modifier
+     */
+    static Dice constant(int value) {
+        return new ConstDice(value);
     }
 }
