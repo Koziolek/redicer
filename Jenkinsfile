@@ -60,7 +60,7 @@ pipeline {
             steps {
                 // `verify`, never `deploy`. The sonar-local profile is switched off explicitly in case
                 // the Maven settings on the host activate it.
-                sh "mvn clean verify -P '!sonar-local'"
+                sh "mvn clean verify"
             }
             post {
                 always {
