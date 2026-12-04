@@ -12,6 +12,10 @@
 #                                --publish works for release versions only
 #   ./release.sh --local         installs the current version into the local Maven repository:
 #                                --keep-version -y; --push and --publish are ignored
+#   ./release.sh --publish-only  checks out the newest tag (by version, detached HEAD), builds and
+#                                publishes it to Maven Central, then returns to the branch you were
+#                                on; no version change, commit or tag, --push is ignored; implies
+#                                --keep-version --publish, so it CANNOT be undone either
 #   ./release.sh --dry-run       prints the steps and changes nothing (no commit, tag, version
 #                                change or build; read-only Maven calls still run)
 #   ./release.sh -h              prints this text (needs the koziolek-configuration environment too)
@@ -32,7 +36,8 @@
 #   git tag        X    (1.0.0, no "v": the same version in Maven and in the git tag)
 #
 # Needs:
-#   - a clean working tree with at least one commit (not required with --keep-version);
+#   - a clean working tree with at least one commit (not required with --keep-version, but
+#     required with --publish-only, which switches the checkout);
 #   - the koziolek-configuration environment (log_info, log_warn, log_error, yes_or_no; they are
 #     exported to subshells, so nothing has to be sourced);
 #   - for --publish: the server `central` and the property gpg.keyname in ~/.m2/settings.xml, and
@@ -57,6 +62,7 @@ PUBLISH=false
 KEEP_VERSION=false
 DRY_RUN=false
 LOCAL=false
+PUBLISH_ONLY=false
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) ASSUME_YES=true ;;
@@ -65,6 +71,7 @@ for arg in "$@"; do
         --keep-version) KEEP_VERSION=true ;;
         --dry-run) DRY_RUN=true ;;
         --local) LOCAL=true ;;
+        --publish-only) PUBLISH_ONLY=true ;;
         -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) log_error "Unknown option: $arg"; exit 2 ;;
     esac
@@ -78,6 +85,17 @@ if [ "$LOCAL" = true ]; then
     fi
     PUSH=false
     PUBLISH=false
+fi
+
+# --publish-only = --keep-version --publish on the newest tag; it never pushes.
+if [ "$PUBLISH_ONLY" = true ]; then
+    if [ "$LOCAL" = true ]; then
+        echo "release: --publish-only cannot be combined with --local" >&2
+        exit 2
+    fi
+    KEEP_VERSION=true
+    PUBLISH=true
+    PUSH=false
 fi
 
 die() { log_error "release: $*"; exit 1; }
@@ -111,7 +129,34 @@ is_snapshot() { [[ "$1" == *-SNAPSHOT ]]; }
 
 git rev-parse --verify HEAD >/dev/null 2>&1 || die "no commits yet, commit the current state first"
 
-CURRENT=$(pom_value project.version)
+if [ "$PUBLISH_ONLY" = true ]; then
+    LATEST_TAG=$(git tag --list --sort=-v:refname | head -n 1)
+    [ -n "$LATEST_TAG" ] || die "--publish-only: there is no tag to publish"
+    if [ -n "$(git status --porcelain)" ]; then
+        problem "--publish-only: working tree is not clean, it would be lost by the checkout"
+    fi
+    ORIGINAL_REF=$(git symbolic-ref -q --short HEAD || git rev-parse HEAD)
+    log_info "Publish only: tag $LATEST_TAG (now on $ORIGINAL_REF)."
+    if [ "$DRY_RUN" != true ]; then
+        git checkout -q "$LATEST_TAG"
+        # Back to the original branch on every exit: success, failure or "no" at the question.
+        trap 'git checkout -q "$ORIGINAL_REF" && log_info "Back on $ORIGINAL_REF."' EXIT
+    else
+        log_info "[dry-run] git checkout $LATEST_TAG"
+    fi
+fi
+
+if [ "$PUBLISH_ONLY" = true ] && [ "$DRY_RUN" = true ]; then
+    CURRENT=$LATEST_TAG
+else
+    CURRENT=$(pom_value project.version)
+fi
+
+if [ "$PUBLISH_ONLY" = true ]; then
+    [ "$CURRENT" = "$LATEST_TAG" ] \
+        || die "--publish-only: pom.xml of tag $LATEST_TAG has version $CURRENT, expected $LATEST_TAG"
+    ! is_snapshot "$CURRENT" || die "--publish-only: tag $LATEST_TAG is a SNAPSHOT version"
+fi
 
 if [ "$KEEP_VERSION" = true ]; then
     VERSION=$CURRENT
