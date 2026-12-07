@@ -10,7 +10,17 @@ When we develop a game we need dices. In strategy games, RPGs, battle etc. we ju
 
 Java 25. Runtime dependencies: [vavr](https://vavr.io) (`Either`, `Try`) and `slf4j-api`.
 
-Maven coordinates: `pl.koziolekweb:redicer`.
+## Installation
+
+Redicer is available in [Maven Central](https://central.sonatype.com/artifact/pl.koziolekweb/redicer). Add the dependency to your `pom.xml`:
+
+```xml
+<dependency>
+    <groupId>pl.koziolekweb</groupId>
+    <artifactId>redicer</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
 
 ## Packages
 
